@@ -20,19 +20,19 @@ So these are the steps that we will cover in this tutorial:
 
 * Loading the AptLab website
 
-** Selecting the Gklee project (system image)
+    * Selecting the Gklee project (system image)
 
 * Analyzing the _read_write_race_0_ example program
 
-** Review the source code
+    * Review the source code
 
-** Perform the static analysis phase (Sesa)
+    * Perform the static analysis phase (Sesa)
 
-** Run Sesa annotated (byte) code through Gklee
+    * Run Sesa annotated (byte) code through Gklee
 
-** Read Gklee output
+    * Read Gklee output
 
-** Examine the generated flow graph
+    * Examine the generated flow graph
 
 ### Load AptLab Project
 This section will assist you in loading Gklee in the virtual environment
@@ -92,7 +92,7 @@ expressions, producing three branches of execution.  The operations are:
 * read from global array, using an offset of our index
   and then write to the global array, at our index
 
-`
+```
 __global__ void device_global(unsigned int *input_array, int num_elements) {
   int my_index = blockIdx.x * blockDim.x + threadIdx.x;
     // stop out of bounds access
@@ -108,7 +108,8 @@ __global__ void device_global(unsigned int *input_array, int num_elements) {
   }
 }
 
-`
+```
+
 ### Perform the Analysis
 
 The next step is to perform the analysis with Gklee.  This part consists
