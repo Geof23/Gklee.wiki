@@ -1,9 +1,11 @@
 # Gklee Tutorial
-## Sesa and Flows
+## SESA (Symbolic Execution with Static Analysis) and Flows
 
 Welcome to the Gklee tutorial, where we will focus on the features specific
-to Sesa, which includes a static analaysis pre-execution step which
+to SESA, which includes a static analaysis pre-execution step which
 informs the Gklee execution step in its management of flows.
+
+SESA is the latest Gklee version, which was published in Supercomputing 2014.
 
 For technical details, please see our information page at:
 
@@ -26,9 +28,9 @@ So these are the steps that we will cover in this tutorial:
 
     * Review the source code
 
-    * Perform the static analysis phase (Sesa)
+    * Perform the static analysis phase (SESA)
 
-    * Run Sesa annotated (byte) code through Gklee
+    * Run SESA annotated (byte) code through Gklee
 
     * Read Gklee output
 
@@ -114,7 +116,7 @@ __global__ void device_global(unsigned int *input_array, int num_elements) {
 
 The next step is to perform the analysis with Gklee.  This part consists
 of three steps: compilation of test to LLVM bytecode,
-doing the _pre analysis_ (dataflow [static] analysis) Sesa,
+doing the _pre analysis_ (dataflow [static] analysis) SESA,
 followed by the actual dynamic verification inside the Gklee virtual machine.
 
 Here are the actual commands to run.  Make sure that your working directory is
@@ -190,7 +192,7 @@ branches they handle, and what instructions are executed under them.
 ### Conclusion
 
 In this tutorial, we explored the basic operation of Gklee using its
-flow mechanism, which is enabled by the static analysis step (Sesa).
+flow mechanism, which is enabled by the static analysis step (SESA).
 The test that we explored contains a data race, which Gklee correctly
 identified.  We also took a look at how Gklee uses a concept called _flows_
 to efficiently and scalably model GPU threads.
