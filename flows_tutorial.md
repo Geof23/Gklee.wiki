@@ -131,9 +131,10 @@ For users that are using their own installation of Gklee or logged
 into _AptLab_, you may construct an image of
 the generated flow graph.  Gklee outputs a _dot_ graph that can be
 converted to some type of an image.  To make this viewable, we'll add one
-additional step:
+additional step (for this you need to be logged into _AptLab_ or have
+'Graphviz' installed on your system):
 
-*
+* dot -T pdf -o flowGraph.pdf
 
 If you are using Gklee as an _AptLab_ guest, we have generated a flowGraph.pdf
 for you that is available here:
@@ -141,4 +142,55 @@ for you that is available here:
 [https://github.com/Geof23/GkleeTests/blob/master/read_write_race_0/flowsGraph.pdf](https://github.com/Geof23/GkleeTests/blob/master/read_write_race_0/flowsGraph.pdf)
 
 ### Examining the results
+
+If everything goes as expected, Gklee will detect a global race in the
+example program!  This race is what is known as a _porting race_, because
+it is one that can sometimes be revealed when running on a different
+CUDA architecture (for instance, if there's a difference in warp sizes).
+
+The output that indicates the problem:
+
+```
+
+Instruction Line: 21, In File: read_write_race_0.cpp, With Dir Path: /
+users/xxx/GkleeTests/read_write_race_0
+[File: /users/xxx/GkleeTests/read_write_race_0/read_write_race_0.cpp,
+Line: 21, Inst:       input_array[my_index] = my_index;]
+  store i32 %6, i32* %arrayidx, align 4, !dbg !989
+  <W: 50630576, 4:1>
+  [GKLEE]: Thread 1 : { <0, 0, 0>, <0, 0, 0> } and Thread 2 : { <0, 0, 0
+  >, <1, 0, 0> } incur the (Actual) read-write race
+
+```
+You may read more about this in the paper we referred to earlier
+([http://www.cs.utah.edu/formal_verification/papers/SC14-GKLEE-SESA.pdf](http://www.cs.utah.edu/formal_verification/papers/SC14-GKLEE-SESA.pdf)).  Briefly,
+a Gklee flow is a data structure that represents _all the threads_ in a branch
+of a CUDA _barrier interval_.  It includes a SAT expression that represents
+the conditions that have been encountered.
+
+Also, here is a part of the generated flow graph.  As you can see from
+Gklee's text output:
+
+```
+[GKLEE]: Within the current Barrier Interval, 3 flows are used to repr
+esent all threads!
+
+```
+
+Gklee used 3 flows to analyze this example.  Our flow
+graph gives a visual of how flows are generated, and what they do.  You can
+access the link above, but here is a partial snapshot:
+
+![partial flowGraph snapshot](http://formalverification.cs.utah.edu/GKLEE/images/partialFlowGraph.png)
+
+The flow graph shows you where flows are merged and spawned, what conditional
+branches they handle, and what instructions are executed under them.
+
+
 ### Conclusion
+
+In this tutorial, we explored the basic operation of Gklee using its
+flow mechanism, which is enabled by the static analysis step (Sesa).
+The test that we explored contains a data race, which Gklee correctly
+identified.  We also took a look at how Gklee uses a concept called _flows_
+to efficiently and scalably model GPU threads.
