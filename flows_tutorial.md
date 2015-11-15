@@ -19,12 +19,19 @@ to a web-page console without an account).
 So these are the steps that we will cover in this tutorial:
 
 * Loading the AptLab website
+
 ** Selecting the Gklee project (system image)
+
 * Analyzing the _read_write_race_0_ example program
+
 ** Review the source code
+
 ** Perform the static analysis phase (Sesa)
+
 ** Run Sesa annotated (byte) code through Gklee
+
 ** Read Gklee output
+
 ** Examine the generated flow graph
 
 ### Load AptLab Project
@@ -85,8 +92,52 @@ expressions, producing three branches of execution.  The operations are:
 * read from global array, using an offset of our index
   and then write to the global array, at our index
 
+`
+__global__ void device_global(unsigned int *input_array, int num_elements) {
+  int my_index = blockIdx.x * blockDim.x + threadIdx.x;
+    // stop out of bounds access
+  if (my_index < num_elements) {
 
+     if (my_index%2 == 1) {
+       // even threads write their index to their array entry
+       input_array[my_index] = my_index;
+    } else {
+      // odd threads copy their value from the next array entry
+       input_array[my_index] = input_array[my_index+1];
+    }
+  }
+}
 
+`
 ### Perform the Analysis
+
+The next step is to perform the analysis with Gklee.  This part consists
+of three steps: compilation of test to LLVM bytecode,
+doing the _pre analysis_ (dataflow [static] analysis) Sesa,
+followed by the actual dynamic verification inside the Gklee virtual machine.
+
+Here are the actual commands to run.  Make sure that your working directory is
+set to: _.../GkleeTests/read_write_race_0_:
+
+1. gklee-nvcc read_write_race_0.cpp
+
+2. sesa < read_write_race_0 > read_write_race_0.sesa
+
+3. gklee --symbolic-config --race-prune &> test_results
+
+
+For users that are using their own installation of Gklee or logged
+into _AptLab_, you may construct an image of
+the generated flow graph.  Gklee outputs a _dot_ graph that can be
+converted to some type of an image.  To make this viewable, we'll add one
+additional step:
+
+*
+
+If you are using Gklee as an _AptLab_ guest, we have generated a flowGraph.pdf
+for you that is available here:
+
+[https://github.com/Geof23/GkleeTests/blob/master/read_write_race_0/flowsGraph.pdf](https://github.com/Geof23/GkleeTests/blob/master/read_write_race_0/flowsGraph.pdf)
+
 ### Examining the results
 ### Conclusion
