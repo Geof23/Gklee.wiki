@@ -136,7 +136,7 @@ converted to some type of an image.  To make this viewable, we'll add one
 additional step (for this you need to be logged into _AptLab_ or have
 'Graphviz' installed on your system):
 
-* dot -T pdf -o flowGraph.pdf
+* dot -T pdf -o flowGraph.pdf flowsGraph.dot
 
 If you are using Gklee as an _AptLab_ guest, we have generated a flowGraph.pdf
 for you that is available here:
