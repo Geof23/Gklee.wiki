@@ -126,7 +126,7 @@ set to: _.../GkleeTests/read_write_race_0_:
 
 2. sesa < read_write_race_0 > read_write_race_0.sesa
 
-3. gklee --symbolic-config --race-prune &> test_results
+3. gklee --symbolic-config --race-prune read_write_race_0.sesa &> test_results
 
 
 For users that are using their own installation of Gklee or logged
